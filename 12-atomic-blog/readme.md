@@ -37,3 +37,48 @@ App
 - `searchQuery` + `setSearchQuery`: `App` → `Header` → `SearchPosts`
 - `onAddPost`: `App` → `Main` → `FormAddPost`, and `App` → `Archive`
 - `onClearPosts`: `App` → `Header`
+
+## A Solution to Prop Drilling
+
+👉 **Task:** pass state (`count`) into multiple **deeply nested** child components
+
+```
+        App  ← count
+      ┌──┴──┐
+      A     C
+      │   ┌─┴─┐
+     B*   D   E
+              │
+             F*      * need count
+```
+
+| 💡 Solution 1: passing props        | ✅ Solution 2: Context API            |
+| ----------------------------------- | ------------------------------------- |
+| `App → A → B` and `App → C → E → F` | `B` and `F` read `count` **directly** |
+| ⛔ **Problem: "prop drilling"**     | 👍 **Read state from everywhere**     |
+
+> 👋 Remember that a good solution to "prop drilling" is **better component composition** (see "Thinking in React"). It isn't always possible, though.
+
+## What Is the Context API?
+
+- 👉 System to pass data throughout the app **without manually passing props** down the tree
+- 👉 Allows us to **"broadcast" global state** to the entire app
+
+1. **Provider:** special React component that gives all child components access to `value`. Can sit anywhere in the tree, but commonly at the top
+2. **`value`:** data we want to make available (usually **state and functions**)
+3. **Consumers:** all components that **read** (subscribe to) the provided context `value`; as many as we want
+
+```
+Provider  ← value
+   │
+  App  →  ...  →  B (consumer), F (consumer)
+```
+
+### A new way of re-rendering components
+
+```
+value is updated  →  all consumers re-render
+```
+
+- A component instance now re-renders on **state updates** and also on updates to a **context it subscribes to**
+- We can create **as many contexts as we want**, placed **anywhere** in the tree
