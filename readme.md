@@ -55,6 +55,7 @@ A practice-heavy course that goes from React fundamentals to advanced patterns b
 | 10  | [React Quiz (useReducer)](https://github.com/ajfm88/ultimate-react-course/tree/main/10-react-quiz)                                 | [Live Demo](https://the-react-quiz.netlify.app)        |
 | 11  | [WorldWise (React Router)](https://github.com/ajfm88/ultimate-react-course/tree/main/11-worldwise)                                 | [Live Demo](https://worldwise-jonas.netlify.app)       |
 | 12  | [Atomic Blog (Context API)](https://github.com/ajfm88/ultimate-react-course/tree/main/12-atomic-blog)                              | [Live Demo](https://atomic-blog-tabg.onrender.com)     |
+| 13  | [WorldWise v2 (Context API, useReducer, fake auth)](https://github.com/ajfm88/ultimate-react-course/tree/main/13-worldwise-v2)     | [Live Demo](https://worldwise-jonas.netlify.app)       |
 
 ## 🎬 <a name="tutorial">Tutorial</a>
 
