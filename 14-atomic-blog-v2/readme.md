@@ -95,3 +95,47 @@ export default function Test() {
 - Only **context consumers** re-render, and the reason they show is **"context changed"**, not "parent re-rendered"
 
 > 👉 If a slow component sits inside one that updates state it doesn't need, refactor so it's **passed in as a prop/children**.
+
+## Understanding `memo`
+
+### What is memoization?
+
+- 👉 **Memoization:** optimization technique that executes a **pure function once** and saves the result in memory (a **cache**). If we try to execute the function again with the **same arguments as before**, the previously saved result is returned, **without executing the function again**
+  - Makes sense: in a pure function, same inputs → same output
+  - **New inputs** → the function executes again and calculates a new result
+
+```
+function A → call function A → store result → Cache
+                                                 │
+             call function A again ─┬─ SAME inputs → cached result
+                                    └─ NEW inputs  → new calculated result
+```
+
+**In React:**
+
+| Tool | Memoizes |
+|---|---|
+| `memo` | **Components** |
+| `useMemo` | **Objects** |
+| `useCallback` | **Functions** |
+
+Goals: 1️⃣ **prevent wasted renders**, 2️⃣ **improve app speed/responsiveness**
+
+### The `memo` function
+
+- 👉 Used to create a **memoized component**: one that will **not re-render when its parent re-renders**, as long as the **props stay the same between renders**
+  - Same idea as memoization: **props are the inputs**, **re-rendering is calling the function again**
+
+| ⛔ Regular behavior (no `memo`) | ✅ Memoized child with `memo` |
+|---|---|
+| Component re-renders → **child re-renders** | Component re-renders + **same props** → memoized child does **NOT** re-render |
+| | Component re-renders + **new props** → memoized child **re-renders** (to show the new data) |
+
+- 🚨 **Only affects props!** A memoized component **still re-renders** when its **own state changes** or when a **context it's subscribed to changes** (it has new data to show)
+
+### When to use it
+
+- 👉 Only makes sense when the component is **heavy** (slow rendering, visible lag), **re-renders often**, and does so **with the same props**
+- ❌ **Don't memo every component:**
+  - If props are **usually different** between renders → `memo` has **no effect**
+  - Wasted renders only matter when they're **too frequent** or the component is **slow** → for a component that re-renders **rarely** or is **lightweight**, memoizing brings **no benefit**
