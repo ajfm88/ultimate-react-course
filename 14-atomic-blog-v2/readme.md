@@ -139,3 +139,53 @@ Goals: 1️⃣ **prevent wasted renders**, 2️⃣ **improve app speed/responsiv
 - ❌ **Don't memo every component:**
   - If props are **usually different** between renders → `memo` has **no effect**
   - Wasted renders only matter when they're **too frequent** or the component is **slow** → for a component that re-renders **rarely** or is **lightweight**, memoizing brings **no benefit**
+
+## `memo` in Practice
+
+Setup: the **original (prop-drilling, no context) `App.js`** from the starter files, saved as **`App-memo.js`** and imported in `index.js`. `Archive` gets a `show` prop (default `false`) instead of `onAddPost`, and the "Add as new post" button is removed.
+
+### The problem: a slow `Archive`
+
+- `Archive` creates **30,000 random posts** once (lower the `length` if your machine struggles) and renders them only when opened
+- Opening it is slow (**unavoidable**: it's a huge list), but with it open, **typing in the search bar lags ~½ second per keystroke**
+- Profiler: first keystroke (archive closed) → everything ~1–3 ms. With the archive open, `Archive` takes **~131 ms** per keystroke (rendering only; painting takes longer)
+- Why: `searchQuery` lives in **`App`** → every keystroke re-renders `App` → **all children re-render, including `Archive`**. It's so slow the other components barely show in the flamegraph (use the **Ranked** chart)
+- 👉 `Archive` is a **perfect candidate** for memoization: **heavy**, **re-renders often**, and **with the same props** (`show` is always `false`)
+
+### The fix: wrap it in `memo`
+
+```jsx
+import { memo, useEffect, useState } from "react";
+
+const Archive = memo(function Archive({ show }) {
+  // ...
+});
+```
+
+- `memo(Component)` **returns a new, memoized component**, which we store in a variable (here also called `Archive`)
+- The inner function can stay **named** (or be anonymous)
+- Result:
+  - **Opening** the archive is **just as slow**: that's a **state update**, and memo **only affects props**
+  - **Typing** with the archive open is **instant**: the Profiler shows `Archive` **did not render (memo)**, since its props didn't change
+  - Same for clicking the dark mode button (also re-renders `App`)
+
+### Breaking memo: passing an object
+
+```jsx
+const archiveOptions = {
+  show: false,
+  title: `Post archive in addition to ${posts.length} main posts`,
+};
+
+<Archive archiveOptions={archiveOptions} />
+```
+
+```jsx
+const Archive = memo(function Archive({ archiveOptions }) {
+  const [showArchive, setShowArchive] = useState(archiveOptions.show);
+  // ...
+  <h2>{archiveOptions.title}</h2>
+});
+```
+
+- 🚨 Typing is **slow again**: `Archive` **re-renders** even though it's memoized and the object **looks** the same. Why and how to fix it → next lecture
