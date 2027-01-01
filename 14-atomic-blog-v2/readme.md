@@ -189,3 +189,43 @@ const Archive = memo(function Archive({ archiveOptions }) {
 ```
 
 - 🚨 Typing is **slow again**: `Archive` **re-renders** even though it's memoized and the object **looks** the same. Why and how to fix it → next lecture
+
+## Understanding `useMemo` and `useCallback`
+
+### An issue with `memo`
+
+```
+In React, everything is RE-CREATED ON EVERY RENDER (including objects and functions)
+        ↓
+In JavaScript, two objects or functions that look the same ARE ACTUALLY DIFFERENT ({} != {})
+        ↓ THEREFORE
+If objects or functions are passed as props, the child sees them as NEW PROPS ON EACH RE-RENDER
+        ↓
+If props are different between re-renders, memo WILL NOT WORK
+        ↓ SOLUTION
+Memoize objects and functions to make them STABLE (preserved) between re-renders
+(memoized {} == memoized {})
+```
+
+- 👉 A memoized component that receives **objects or functions as props** will **always re-render anyway**, even when they look exactly the same
+
+### Two new hooks: `useMemo` and `useCallback`
+
+- 👉 Used to memoize **values** (`useMemo`) and **functions** (`useCallback`) **between renders**
+  - `useCallback` is just a **special case of `useMemo`**
+- Values passed in are **stored in memory ("cached")** and **returned in subsequent re-renders, as long as the dependencies ("inputs") stay the same**
+- They have a **dependency array** (like `useEffect`): whenever **one dependency changes**, the value is **re-created**
+  - Same idea as `memo`, where the component re-renders when props change. Different thing memoized, different way of specifying inputs
+
+| ⛔ Regular behavior (no `useMemo`) | ✅ Memoizing a value with `useMemo` |
+|---|---|
+| Component re-renders → **new value** | Component re-renders + **same deps** → **cached value is returned**, NO new value (stable) |
+| | Component re-renders + **deps change** → **new value** (as if never memoized) |
+
+### Three big use cases
+
+1. **Memoizing props to prevent wasted renders** (together with `memo`). The biggest use case
+2. **Memoizing values to avoid expensive re-calculations on every render** (e.g. derived state computed from a 100,000-item array)
+3. **Memoizing values used in the dependency array of another hook** (e.g. to **avoid infinite `useEffect` loops**)
+
+- 🚨 **Only use them for one of the three use cases!** Don't memoize every object and function everywhere
